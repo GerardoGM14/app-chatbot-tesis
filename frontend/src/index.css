@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #FF6B1A;
+  --font-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+/* ============================================================
+   Animación de transición entre vistas (fade + slide suave)
+   ============================================================ */
+@keyframes quipu-route-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.route-transition {
+  animation: quipu-route-in 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+/* Respeta preferencias de accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  .route-transition {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Sidebar colapsable — transiciones suaves
+   ============================================================ */
+.app-shell {
+  transition: grid-template-columns 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Toggle button del sidebar */
+.sb__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--fg-on-dark-muted);
+  cursor: pointer;
+  margin-left: auto;
+  transition: background 140ms ease, color 140ms ease;
+  flex-shrink: 0;
+}
+.sb__toggle:hover {
+  background: var(--bg-inverse-3);
+  color: var(--fg-on-dark);
+}
+
+/* Cuando está colapsado: ocultar textos, mantener iconos */
+.app-shell--collapsed .sb__brand-name,
+.app-shell--collapsed .sb__brand-tag,
+.app-shell--collapsed .sb__role-pill > div,
+.app-shell--collapsed .sb__section-label,
+.app-shell--collapsed .sb__item .label,
+.app-shell--collapsed .sb__item .badge,
+.app-shell--collapsed .sb__bot-status .lbl,
+.app-shell--collapsed .sb__bot-status .val,
+.app-shell--collapsed .sb__bot-status .pulse {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 100ms ease, visibility 100ms ease;
+}
+
+.sb__brand-name,
+.sb__brand-tag,
+.sb__section-label,
+.sb__item .label,
+.sb__item .badge,
+.sb__bot-status .lbl,
+.sb__bot-status .val {
+  transition: opacity 180ms ease;
+}
+
+/* Cuando está colapsado: centrar items en el sidebar */
+.app-shell--collapsed .sb__brand {
+  justify-content: center;
+  padding: 14px 0;
+}
+.app-shell--collapsed .sb__toggle {
+  position: absolute;
+  top: 14px;
+  right: -14px;
+  background: var(--bg-inverse);
+  border: 1px solid var(--bg-inverse-2);
+  width: 24px;
+  height: 24px;
+  z-index: 10;
+}
+.app-shell--collapsed .sb__role-pill {
+  padding: 8px;
+  justify-content: center;
+}
+.app-shell--collapsed .sb__item {
+  justify-content: center;
+  padding: 8px;
+}
+.app-shell--collapsed .sb__section-label {
+  height: 14px;
+  padding: 6px 0;
+  text-align: center;
+}
+.app-shell--collapsed .sb__bot-status {
+  padding: 8px;
+  justify-content: center;
+}
+
+/* Tooltip al hover sobre items colapsados */
+.app-shell--collapsed .sb__item {
+  position: relative;
+}
+.app-shell--collapsed .sb__item:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--bg-inverse);
+  color: var(--fg-on-dark);
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+  border: 1px solid var(--bg-inverse-2);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.15));
+  z-index: 100;
+  pointer-events: none;
+}
+
+.app-shell__sidebar {
+  position: relative;
+}
+
+/* ============================================================
+   Animaciones de SALIDA simétricas para modales y drawers
+   (las de entrada — modalIn, drawerIn, fadeIn — ya están en styles.css)
+   ============================================================ */
+@keyframes quipu-fadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes quipu-modalOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+@keyframes quipu-drawerOut {
+  from { transform: translateX(0); opacity: 1; }
+  to   { transform: translateX(20px); opacity: 0; }
+}
+
+/* Estado "closing": invierte la animación de entrada */
+.is-closing .modal__overlay,
+.is-closing .drawer__overlay {
+  animation: quipu-fadeOut 160ms ease forwards !important;
+}
+.is-closing .modal {
+  animation: quipu-modalOut 200ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
+}
+.is-closing .drawer {
+  animation: quipu-drawerOut 200ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-closing .modal__overlay,
+  .is-closing .drawer__overlay,
+  .is-closing .modal,
+  .is-closing .drawer {
+    animation: none !important;
+  }
+}
